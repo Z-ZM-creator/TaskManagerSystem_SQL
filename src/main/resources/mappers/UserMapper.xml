@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zzm.taskmanagersystem.mapper.UserMapper">
+
+    <select id="selectAllUsers" resultType="UserModel">
+        SELECT id AS userId, username AS userName, password AS password FROM users;
+    </select>
+
+    <insert id="signUpUser" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO users(username, password) VALUES(#{userName}, #{password});
+    </insert>
+
+    <select id="selectUserByNameAndPassword" resultType="java.lang.Long">
+        SELECT id FROM users WHERE username=#{userName} AND password=#{password};
+    </select>
+
+    <select id="selectTaskMapByUserId" resultType="TaskModel">
+        SELECT id AS taskId, taskname AS taskName, status AS status
+        FROM tasks
+        WHERE user_id=#{userId};
+    </select>
+
+    <insert id="createNewTask">
+        INSERT INTO tasks(user_id, taskname, status) VALUES(#{userId}, #{taskName}, 'TO_DO');
+    </insert>
+
+    <select id="selectUserMostSave" resultType="UserModel">
+        SELECT id AS userId, username AS userName, password AS password
+        FROM users
+        WHERE id=#{userId} AND username=#{userName} AND password=#{password};
+    </select>
+
+    <select id="queryAllTasks" resultType="TaskModel">
+        SELECT id AS taskId, taskname AS taskName, status AS status
+        FROM tasks
+        WHERE user_id=#{userId};
+    </select>
+
+    <select id="queryTaskByTaskId" resultType="TaskModel">
+        SELECT id AS taskId, taskname AS taskName, status AS status
+        FROM tasks
+        WHERE id=#{taskId} AND user_id=#{userId};
+    </select>
+
+    <update id="updateTaskStatus">
+        UPDATE tasks SET status=#{status} WHERE id=#{taskId} AND user_id=#{userId};
+    </update>
+
+    <delete id="deleteTaskByTaskId">
+        DELETE FROM tasks WHERE id=#{taskId} AND user_id=#{userId};
+    </delete>
+
+    <delete id="logOff">
+        DELETE FROM users WHERE id=#{userId};
+    </delete>
+</mapper>
